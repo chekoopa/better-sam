@@ -1158,6 +1158,26 @@
   };
 
   var CYRILLIC_VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
+  var ACCENT = '\u0301';
+
+  var VOICED_OBSTRUENTS = new Set(['B', 'V', 'G', 'D', 'Z', 'ZH']);
+  var VOICELESS_OBSTRUENTS = new Set(['P', 'F', 'K', 'T', 'S', 'SH']);
+  var VOICED_TO_VOICELESS = {
+    B: 'P',
+    V: 'F',
+    G: 'K',
+    D: 'T',
+    Z: 'S',
+    ZH: 'SH',
+  };
+  var VOICELESS_TO_VOICED = {
+    P: 'B',
+    F: 'V',
+    K: 'G',
+    T: 'D',
+    S: 'Z',
+    SH: 'ZH',
+  };
 
   function isVowelChar(char) {
     return CYRILLIC_VOWELS.has(char);
@@ -1188,7 +1208,25 @@
     return phonemes;
   }
 
-  function applyDefaultStress(phonemes) {
+  function applyConsonantAssimilation(phonemes) {
+    for (var i = 0; i < phonemes.length - 1; i++) {
+      var left = phonemes[i];
+      var right = phonemes[i + 1];
+      if (VOICED_OBSTRUENTS.has(left) && VOICELESS_OBSTRUENTS.has(right)) {
+        phonemes[i] = VOICED_TO_VOICELESS[left];
+        continue;
+      }
+      if (VOICELESS_OBSTRUENTS.has(left) && VOICED_OBSTRUENTS.has(right)) {
+        phonemes[i] = VOICELESS_TO_VOICED[left];
+      }
+    }
+    return phonemes;
+  }
+
+  function applyDefaultStress(phonemes, stressedIndex) {
+    if (stressedIndex >= 0 && stressedIndex < phonemes.length && VOWELS.has(phonemes[stressedIndex])) {
+      return phonemes.map(function (phoneme, index) { return (index === stressedIndex ? (phoneme + "5") : phoneme); });
+    }
     var stressed = false;
     return phonemes.map(function (phoneme) {
       if (!stressed && VOWELS.has(phoneme)) {
@@ -1207,7 +1245,15 @@
 
     var source = word.toLowerCase();
     var phonemes = [];
+    var stressedIndex = -1;
     for (var i = 0; i < source.length; i++) {
+      if (source[i] === ACCENT) {
+        var candidate = phonemes.length - 1;
+        if (candidate >= 0 && VOWELS.has(phonemes[candidate])) {
+          stressedIndex = candidate;
+        }
+        continue;
+      }
       var jotated = mapJotatedLetter(source, i);
       var mapped = jotated || BASE_LETTER_TO_PHONEME[source[i]];
       if (!mapped) {
@@ -1218,14 +1264,25 @@
       }
     }
 
+    applyConsonantAssimilation(phonemes);
     devoicingAtWordEnd(phonemes);
     // Remove helper glottal separators after contextual processing.
-    var cleaned = phonemes.filter(function (value) { return value !== 'Q'; });
+    var cleaned = [];
+    var cleanedStressIndex = stressedIndex;
+    for (var i$1 = 0; i$1 < phonemes.length; i$1++) {
+      if (phonemes[i$1] === 'Q') {
+        if (stressedIndex > i$1) {
+          cleanedStressIndex--;
+        }
+        continue;
+      }
+      cleaned.push(phonemes[i$1]);
+    }
 
     if (cleaned.length === 0) {
       return '';
     }
-    return applyDefaultStress(cleaned).join('');
+    return applyDefaultStress(cleaned, cleanedStressIndex).join('');
   }
 
   function TextToPhonemesRu(input) {
@@ -1243,6 +1300,15 @@
   var isCyrillic = function (token) { return CYRILLIC_RE.test(token); };
   var isLatin = function (token) { return LATIN_RE.test(token); };
   var isNumber = function (token) { return NUMBER_RE.test(token); };
+  var PHONEME_PUNCT = {
+    '.': '.',
+    '?': '?',
+    ',': ',',
+    '-': '-',
+    '!': '.',
+    ':': ',',
+    ';': ',',
+  };
 
   function tokenize(input) {
     var tokens = input.match(TOKENIZER);
@@ -1256,7 +1322,13 @@
     if (isLatin(token) || isNumber(token)) {
       return TextToPhonemes(token);
     }
-    return token.toUpperCase();
+    if (/^\s+$/.test(token)) {
+      return ' ';
+    }
+    if (PHONEME_PUNCT[token]) {
+      return PHONEME_PUNCT[token];
+    }
+    return '';
   }
 
   function TextToPhonemesMixed(input) {

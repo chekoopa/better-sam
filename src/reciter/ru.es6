@@ -8,6 +8,7 @@ const DICTIONARY = {
   'ЧТО': 'CHTOH5',
   'ЭТО': 'EHTOH5',
   'ТЕСТ': 'TEH5ST',
+  'ПРЯЖКА': 'PRYAA5SHKAA',
 };
 
 const BASE_LETTER_TO_PHONEME = {
@@ -64,6 +65,26 @@ const FINAL_DEVOICE = {
 };
 
 const CYRILLIC_VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
+const ACCENT = '\u0301';
+
+const VOICED_OBSTRUENTS = new Set(['B', 'V', 'G', 'D', 'Z', 'ZH']);
+const VOICELESS_OBSTRUENTS = new Set(['P', 'F', 'K', 'T', 'S', 'SH']);
+const VOICED_TO_VOICELESS = {
+  B: 'P',
+  V: 'F',
+  G: 'K',
+  D: 'T',
+  Z: 'S',
+  ZH: 'SH',
+};
+const VOICELESS_TO_VOICED = {
+  P: 'B',
+  F: 'V',
+  K: 'G',
+  T: 'D',
+  S: 'Z',
+  SH: 'ZH',
+};
 
 function isVowelChar(char) {
   return CYRILLIC_VOWELS.has(char);
@@ -94,7 +115,25 @@ function devoicingAtWordEnd(phonemes) {
   return phonemes;
 }
 
-function applyDefaultStress(phonemes) {
+function applyConsonantAssimilation(phonemes) {
+  for (let i = 0; i < phonemes.length - 1; i++) {
+    const left = phonemes[i];
+    const right = phonemes[i + 1];
+    if (VOICED_OBSTRUENTS.has(left) && VOICELESS_OBSTRUENTS.has(right)) {
+      phonemes[i] = VOICED_TO_VOICELESS[left];
+      continue;
+    }
+    if (VOICELESS_OBSTRUENTS.has(left) && VOICED_OBSTRUENTS.has(right)) {
+      phonemes[i] = VOICELESS_TO_VOICED[left];
+    }
+  }
+  return phonemes;
+}
+
+function applyDefaultStress(phonemes, stressedIndex) {
+  if (stressedIndex >= 0 && stressedIndex < phonemes.length && VOWELS.has(phonemes[stressedIndex])) {
+    return phonemes.map((phoneme, index) => (index === stressedIndex ? `${phoneme}5` : phoneme));
+  }
   let stressed = false;
   return phonemes.map((phoneme) => {
     if (!stressed && VOWELS.has(phoneme)) {
@@ -113,7 +152,15 @@ function wordToPhonemes(word) {
 
   const source = word.toLowerCase();
   const phonemes = [];
+  let stressedIndex = -1;
   for (let i = 0; i < source.length; i++) {
+    if (source[i] === ACCENT) {
+      const candidate = phonemes.length - 1;
+      if (candidate >= 0 && VOWELS.has(phonemes[candidate])) {
+        stressedIndex = candidate;
+      }
+      continue;
+    }
     const jotated = mapJotatedLetter(source, i);
     const mapped = jotated || BASE_LETTER_TO_PHONEME[source[i]];
     if (!mapped) {
@@ -124,14 +171,25 @@ function wordToPhonemes(word) {
     }
   }
 
+  applyConsonantAssimilation(phonemes);
   devoicingAtWordEnd(phonemes);
   // Remove helper glottal separators after contextual processing.
-  const cleaned = phonemes.filter((value) => value !== 'Q');
+  const cleaned = [];
+  let cleanedStressIndex = stressedIndex;
+  for (let i = 0; i < phonemes.length; i++) {
+    if (phonemes[i] === 'Q') {
+      if (stressedIndex > i) {
+        cleanedStressIndex--;
+      }
+      continue;
+    }
+    cleaned.push(phonemes[i]);
+  }
 
   if (cleaned.length === 0) {
     return '';
   }
-  return applyDefaultStress(cleaned).join('');
+  return applyDefaultStress(cleaned, cleanedStressIndex).join('');
 }
 
 export default function TextToPhonemesRu(input) {

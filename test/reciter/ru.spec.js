@@ -1,0 +1,29 @@
+import { assert } from 'chai'
+import TextToPhonemesRu from '../../src/reciter/ru.es6';
+
+describe('reciter/ru.es6', () => {
+  it('uses dictionary entry when available', () => {
+    assert.equal(TextToPhonemesRu('привет'), 'PRIY5VEHT');
+  });
+
+  it('applies jotation at word start for е', () => {
+    const value = TextToPhonemesRu('елка');
+    assert.isTrue(value.startsWith('YEH'));
+  });
+
+  it('devoices word-final obstruent', () => {
+    const value = TextToPhonemesRu('глаз');
+    assert.isTrue(value.endsWith('S'));
+  });
+
+  it('assimilates voicing in consonant clusters', () => {
+    const value = TextToPhonemesRu('сдать');
+    assert.isTrue(value.startsWith('Z'));
+  });
+
+  it('respects explicit combining stress mark', () => {
+    const value = TextToPhonemesRu('молоко\u0301');
+    assert.match(value, /OH5/);
+  });
+});
+

@@ -9,6 +9,15 @@ const NUMBER_RE = /^[0-9]+$/;
 const isCyrillic = (token) => CYRILLIC_RE.test(token);
 const isLatin = (token) => LATIN_RE.test(token);
 const isNumber = (token) => NUMBER_RE.test(token);
+const PHONEME_PUNCT = {
+  '.': '.',
+  '?': '?',
+  ',': ',',
+  '-': '-',
+  '!': '.',
+  ':': ',',
+  ';': ',',
+};
 
 function tokenize(input) {
   const tokens = input.match(TOKENIZER);
@@ -22,7 +31,13 @@ function convertToken(token) {
   if (isLatin(token) || isNumber(token)) {
     return TextToPhonemes(token);
   }
-  return token.toUpperCase();
+  if (/^\s+$/.test(token)) {
+    return ' ';
+  }
+  if (PHONEME_PUNCT[token]) {
+    return PHONEME_PUNCT[token];
+  }
+  return '';
 }
 
 export default function TextToPhonemesMixed(input) {
@@ -36,4 +51,3 @@ export default function TextToPhonemesMixed(input) {
   }
   return output;
 }
-
