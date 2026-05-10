@@ -35,4 +35,14 @@ describe('reciter/ru.es6', () => {
     const value = TextToPhonemesRu('мель');
     assert.include(value, 'LY');
   });
+
+  it('maps щ as softened SH cluster', () => {
+    const value = TextToPhonemesRu('щука');
+    assert.isTrue(value.startsWith('SHY'));
+  });
+
+  it('maps terminal щ without extra softness', () => {
+    const value = TextToPhonemesRu('плащ');
+    assert.isTrue(value.endsWith('SH'));
+  });
 });

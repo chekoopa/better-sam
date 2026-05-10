@@ -36,7 +36,6 @@ const BASE_LETTER_TO_PHONEME = {
   'ц': ['T', 'S'],
   'ч': ['CH'],
   'ш': ['SH'],
-  'щ': ['SH'],
   'ъ': ['Q'],
   'ы': ['IH'],
   'ь': ['Q'],
@@ -106,6 +105,17 @@ function mapJotatedLetter(source, i) {
     return ['Y', base];
   }
   return [base];
+}
+
+function mapShchaLetter(source, i) {
+  if (source[i] !== 'щ') {
+    return null;
+  }
+  const next = source[i + 1];
+  if (next && CYRILLIC_VOWELS.has(next)) {
+    return ['SH', 'Y'];
+  }
+  return ['SH'];
 }
 
 function devoicingAtWordEnd(phonemes) {
@@ -180,6 +190,13 @@ function wordToPhonemes(word) {
       const candidate = phonemes.length - 1;
       if (candidate >= 0 && VOWELS.has(phonemes[candidate])) {
         stressedIndex = candidate;
+      }
+      continue;
+    }
+    const shcha = mapShchaLetter(source, i);
+    if (shcha) {
+      for (let j = 0; j < shcha.length; j++) {
+        phonemes.push(shcha[j]);
       }
       continue;
     }

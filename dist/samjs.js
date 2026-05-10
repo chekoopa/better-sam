@@ -1130,7 +1130,6 @@
     'ц': ['T', 'S'],
     'ч': ['CH'],
     'ш': ['SH'],
-    'щ': ['SH'],
     'ъ': ['Q'],
     'ы': ['IH'],
     'ь': ['Q'],
@@ -1199,6 +1198,17 @@
       return ['Y', base];
     }
     return [base];
+  }
+
+  function mapShchaLetter(source, i) {
+    if (source[i] !== 'щ') {
+      return null;
+    }
+    var next = source[i + 1];
+    if (next && CYRILLIC_VOWELS.has(next)) {
+      return ['SH', 'Y'];
+    }
+    return ['SH'];
   }
 
   function devoicingAtWordEnd(phonemes) {
@@ -1276,13 +1286,20 @@
         }
         continue;
       }
+      var shcha = mapShchaLetter(source, i);
+      if (shcha) {
+        for (var j = 0; j < shcha.length; j++) {
+          phonemes.push(shcha[j]);
+        }
+        continue;
+      }
       var jotated = mapJotatedLetter(source, i);
       var mapped = jotated || BASE_LETTER_TO_PHONEME[source[i]];
       if (!mapped) {
         continue;
       }
-      for (var j = 0; j < mapped.length; j++) {
-        phonemes.push(mapped[j]);
+      for (var j$1 = 0; j$1 < mapped.length; j$1++) {
+        phonemes.push(mapped[j$1]);
       }
       maybeSoftenConsonant(source, i, mapped, phonemes);
     }
@@ -1328,7 +1345,7 @@
     '?': '?',
     ',': ',',
     '-': '-',
-    '!': '.',
+    '!': '?',
     ':': ',',
     ';': ',',
   };
