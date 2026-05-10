@@ -1378,6 +1378,10 @@
     return tokens || [];
   }
 
+  function normalizeWordChunk(chunk) {
+    return (chunk || '').trim();
+  }
+
   function getTokenKind(token) {
     if (isCyrillic(token)) {
       return WORD_LANG.ru;
@@ -1396,10 +1400,10 @@
 
   function convertToken(token, kind) {
     if (kind === WORD_LANG.ru) {
-      return TextToPhonemesRu(token);
+      return normalizeWordChunk(TextToPhonemesRu(token));
     }
     if (kind === WORD_LANG.en) {
-      return TextToPhonemes(token);
+      return normalizeWordChunk(TextToPhonemes(token));
     }
     if (kind === 'space') {
       return ' ';

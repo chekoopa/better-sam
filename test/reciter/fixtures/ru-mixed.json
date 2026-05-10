@@ -1,0 +1,37 @@
+[
+  {
+    "mode": "ru",
+    "input": "привет",
+    "output": "PRIY5VEHT"
+  },
+  {
+    "mode": "ru",
+    "input": "спасибо",
+    "output": "SPAASIY5BAA"
+  },
+  {
+    "mode": "ru",
+    "input": "елка",
+    "output": "YEH5LKAA"
+  },
+  {
+    "mode": "ru",
+    "input": "глаз",
+    "output": "GLAA5S"
+  },
+  {
+    "mode": "mixed",
+    "input": "Hello, мир!",
+    "output": "/HEHLOW, MIY5R?"
+  },
+  {
+    "mode": "mixed",
+    "input": "Helloмир",
+    "output": "/HEHLOW MIY5R"
+  },
+  {
+    "mode": "mixed",
+    "input": "привет, SAM",
+    "output": "PRIY5VEHT, SAEM"
+  }
+]

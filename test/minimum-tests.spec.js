@@ -2,6 +2,8 @@
 // require('./types/UInt16.spec.js');
 require('./reciter/regression.spec.js');
 require('./reciter/ru.spec.js');
+require('./reciter/ru-mixed.spec.js');
+require('./reciter/ru-mixed-diagnostics.spec.js');
 require('./parser/parser1.spec');
 require('./parser/parser-c.spec.js');
 require('./parser/parser-vs-parser-c.spec.js');

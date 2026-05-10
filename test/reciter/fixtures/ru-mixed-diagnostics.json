@@ -1,0 +1,42 @@
+[
+  {
+    "input": "Helloмир",
+    "options": {},
+    "phonemes": "/HEHLOW MIY5R",
+    "kinds": ["en", "boundary", "ru"],
+    "tokens": ["Hello", "<boundary>", "мир"],
+    "emitted": ["/HEHLOW", " ", "MIY5R"]
+  },
+  {
+    "input": "Helloмир",
+    "options": { "boundaryPause": false },
+    "phonemes": "/HEHLOWMIY5R",
+    "kinds": ["en", "ru"],
+    "tokens": ["Hello", "мир"],
+    "emitted": ["/HEHLOW", "MIY5R"]
+  },
+  {
+    "input": "HELLO, мир!",
+    "options": {},
+    "phonemes": "/HEHLOW, MIY5R?",
+    "kinds": ["en", "punct", "space", "ru", "punct"],
+    "tokens": ["HELLO", ",", " ", "мир", "!"],
+    "emitted": ["/HEHLOW", ",", " ", "MIY5R", "?"]
+  },
+  {
+    "input": "HELLO🙂МИР",
+    "options": {},
+    "phonemes": "/HEHLOWMIY5R",
+    "kinds": ["en", "punct", "ru"],
+    "tokens": ["HELLO", "🙂", "МИР"],
+    "emitted": ["/HEHLOW", "", "MIY5R"]
+  },
+  {
+    "input": "HELLO 🙂",
+    "options": {},
+    "phonemes": "/HEHLOW ",
+    "kinds": ["en", "space", "punct"],
+    "tokens": ["HELLO", " ", "🙂"],
+    "emitted": ["/HEHLOW", " ", ""]
+  }
+]
