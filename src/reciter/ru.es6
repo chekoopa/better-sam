@@ -1,14 +1,4 @@
-const DICTIONARY = {
-  'ПРИВЕТ': 'PRIY5VEHT',
-  'МИР': 'MIY5R',
-  'ДА': 'DAA5',
-  'НЕТ': 'NYEHT',
-  'КАК': 'KAA5K',
-  'ДЕЛА': 'DYELAA5',
-  'ЧТО': 'CHTOH5',
-  'ЭТО': 'EHTOH5',
-  'ТЕСТ': 'TEH5ST',
-};
+import DICTIONARY from './ru-dictionary.es6';
 
 const BASE_LETTER_TO_PHONEME = {
   'а': ['AA'],

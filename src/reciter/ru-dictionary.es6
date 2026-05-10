@@ -1,0 +1,31 @@
+const RU_DICTIONARY = {
+  'ПРИВЕТ': 'PRIY5VEHT',
+  'МИР': 'MIY5R',
+  'ДА': 'DAA5',
+  'НЕТ': 'NYEHT',
+  'КАК': 'KAA5K',
+  'ДЕЛА': 'DYELAA5',
+  'ЧТО': 'CHTOH5',
+  'ЭТО': 'EHTOH5',
+  'ТЕСТ': 'TEH5ST',
+  'ПРЯЖКА': 'PRYAA5SHKAA',
+  'Я': 'YAA5',
+  'ТЫ': 'TIH5',
+  'МЫ': 'MIH5',
+  'ВЫ': 'VIH5',
+  'ОН': 'OH5N',
+  'ОНА': 'AHNAA5',
+  'ОНИ': 'AHNIY5',
+  'МОЙ': 'MOY5',
+  'ТВОЙ': 'TVOY5',
+  'ДОМ': 'DOH5M',
+  'ВОДА': 'VAADAA5',
+  'РАБОТА': 'RAABOH5TAA',
+  'СЕГОДНЯ': 'SYEVOH5DNYAA',
+  'ЗАВТРА': 'ZAA5FTRAA',
+  'СПАСИБО': 'SPAASIY5BAA',
+  'ПОЖАЛУЙСТА': 'PAAZHAA5LUYSTAA',
+};
+
+export default RU_DICTIONARY;
+
