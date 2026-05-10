@@ -1099,7 +1099,7 @@
     'ДА': 'DAA5',
     'НЕТ': 'NYEHT',
     'КАК': 'KAA5K',
-    'ДЕЛА': 'DYELAA5',
+    'ДЕЛА': 'DYEHLAA5',
     'ЧТО': 'CHTOH5',
     'ЭТО': 'EHTOH5',
     'ТЕСТ': 'TEH5ST',
@@ -1116,7 +1116,7 @@
     'ДОМ': 'DOH5M',
     'ВОДА': 'VAADAA5',
     'РАБОТА': 'RAABOH5TAA',
-    'СЕГОДНЯ': 'SYEVOH5DNYAA',
+    'СЕГОДНЯ': 'SYEHGOHDNYAA5',
     'ЗАВТРА': 'ZAA5FTRAA',
     'СПАСИБО': 'SPAASIY5BAA',
     'ПОЖАЛУЙСТА': 'PAAZHAA5LUYSTAA',
@@ -1373,6 +1373,7 @@
     en: 'en',
     ru: 'ru',
   };
+  var PARSER_SAFE_RE = /[A-Z0-9*.,?\/\-\s]/;
 
   function tokenize(input) {
     var tokens = input.match(TOKENIZER);
@@ -1479,7 +1480,14 @@
       });
     }
 
-    return { phonemes: phonemes, trace: trace };
+    var safePhonemes = '';
+    for (var i$1 = 0; i$1 < phonemes.length; i$1++) {
+      if (PARSER_SAFE_RE.test(phonemes[i$1])) {
+        safePhonemes += phonemes[i$1];
+      }
+    }
+
+    return { phonemes: safePhonemes, trace: trace };
   }
 
   function TextToPhonemesMixed(input, options) {

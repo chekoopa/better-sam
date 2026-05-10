@@ -4,7 +4,7 @@ const RU_DICTIONARY = {
   'ДА': 'DAA5',
   'НЕТ': 'NYEHT',
   'КАК': 'KAA5K',
-  'ДЕЛА': 'DYELAA5',
+  'ДЕЛА': 'DYEHLAA5',
   'ЧТО': 'CHTOH5',
   'ЭТО': 'EHTOH5',
   'ТЕСТ': 'TEH5ST',
@@ -21,11 +21,10 @@ const RU_DICTIONARY = {
   'ДОМ': 'DOH5M',
   'ВОДА': 'VAADAA5',
   'РАБОТА': 'RAABOH5TAA',
-  'СЕГОДНЯ': 'SYEVOH5DNYAA',
+  'СЕГОДНЯ': 'SYEHGOHDNYAA5',
   'ЗАВТРА': 'ZAA5FTRAA',
   'СПАСИБО': 'SPAASIY5BAA',
   'ПОЖАЛУЙСТА': 'PAAZHAA5LUYSTAA',
 };
 
 export default RU_DICTIONARY;
-

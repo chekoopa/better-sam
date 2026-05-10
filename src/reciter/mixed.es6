@@ -25,6 +25,7 @@ const WORD_LANG = {
   en: 'en',
   ru: 'ru',
 };
+const PARSER_SAFE_RE = /[A-Z0-9*.,?\/\-\s]/;
 
 function tokenize(input) {
   const tokens = input.match(TOKENIZER);
@@ -129,7 +130,14 @@ export function TextToPhonemesMixedDetailed(input, options = {}) {
     });
   }
 
-  return { phonemes, trace };
+  let safePhonemes = '';
+  for (let i = 0; i < phonemes.length; i++) {
+    if (PARSER_SAFE_RE.test(phonemes[i])) {
+      safePhonemes += phonemes[i];
+    }
+  }
+
+  return { phonemes: safePhonemes, trace };
 }
 
 export default function TextToPhonemesMixed(input, options) {

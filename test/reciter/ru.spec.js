@@ -7,7 +7,7 @@ describe('reciter/ru.es6', () => {
   });
   it('uses extended dictionary entries', () => {
     assert.equal(TextToPhonemesRu('спасибо'), 'SPAASIY5BAA');
-    assert.equal(TextToPhonemesRu('сегодня'), 'SYEVOH5DNYAA');
+    assert.equal(TextToPhonemesRu('сегодня'), 'SYEHGOHDNYAA5');
   });
 
   it('applies jotation at word start for е', () => {

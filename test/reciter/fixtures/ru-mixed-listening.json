@@ -1,0 +1,34 @@
+[
+  {
+    "mode": "mixed",
+    "input": "HELLO... мир, как дела?"
+  },
+  {
+    "mode": "mixed",
+    "input": "Привет, my friend! Сегодня тестируем SAM."
+  },
+  {
+    "mode": "mixed",
+    "input": "HELLO…мир…HELLO again."
+  },
+  {
+    "mode": "ru",
+    "input": "Спасибо, пожалуйста, до завтра."
+  },
+  {
+    "mode": "mixed",
+    "input": "Это demo mode: один, two, three, четыре."
+  },
+  {
+    "mode": "mixed",
+    "input": "Смена языкабезпробелаHELLOмир работает?"
+  },
+  {
+    "mode": "mixed",
+    "input": "Пауза - короткая. Пауза... длиннее. Пауза… тоже длиннее."
+  },
+  {
+    "mode": "mixed",
+    "input": "Я иду в office завтра, а ты?"
+  }
+]
