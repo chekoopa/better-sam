@@ -97,4 +97,12 @@ describe('index.es6', () => {
     assert.instanceOf(buffer, Uint8Array);
     assert.notEqual(buffer.length, 0);
   })
+  it('should apply russian jotation for word-initial е', () => {
+    const result = SamJs.convertRu('елка');
+    assert.isTrue(result.startsWith('YEH'));
+  })
+  it('should devoice final consonant for russian words', () => {
+    const result = SamJs.convertRu('глаз');
+    assert.isTrue(result.endsWith('S'));
+  })
 });

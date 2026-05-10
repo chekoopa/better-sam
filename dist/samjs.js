@@ -3,7 +3,7 @@
  *
  * A Javascript port of "SAM Software Automatic Mouth".
  *
- * (c) 2017-2020 Christian Schiffler
+ * (c) 2017-2026 Christian Schiffler
  *
  * @link(https://github.com/discordier/sam)
  *
@@ -1100,16 +1100,17 @@
     'НЕТ': 'NYEHT',
     'КАК': 'KAA5K',
     'ДЕЛА': 'DYELAA5',
+    'ЧТО': 'CHTOH5',
+    'ЭТО': 'EHTOH5',
+    'ТЕСТ': 'TEH5ST',
   };
 
-  var LETTER_TO_PHONEME = {
+  var BASE_LETTER_TO_PHONEME = {
     'а': ['AA'],
     'б': ['B'],
     'в': ['V'],
     'г': ['G'],
     'д': ['D'],
-    'е': ['Y', 'EH'],
-    'ё': ['Y', 'OW'],
     'ж': ['ZH'],
     'з': ['Z'],
     'и': ['IY'],
@@ -1130,17 +1131,62 @@
     'ч': ['CH'],
     'ш': ['SH'],
     'щ': ['SH'],
-    'ъ': [],
+    'ъ': ['Q'],
     'ы': ['IH'],
-    'ь': [],
+    'ь': ['Q'],
     'э': ['EH'],
-    'ю': ['Y', 'UW'],
-    'я': ['Y', 'AA'],
   };
 
   var VOWELS = new Set([
     'IY', 'IH', 'EH', 'AE', 'AA', 'AH', 'AO', 'UH', 'AX', 'IX',
     'ER', 'UX', 'OH', 'EY', 'AY', 'OY', 'AW', 'OW', 'UW' ]);
+
+  var JOTATED = {
+    'е': 'EH',
+    'ё': 'OW',
+    'ю': 'UW',
+    'я': 'AA',
+  };
+
+  var FINAL_DEVOICE = {
+    'B': 'P',
+    'V': 'F',
+    'G': 'K',
+    'D': 'T',
+    'Z': 'S',
+    'ZH': 'SH',
+  };
+
+  var CYRILLIC_VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
+
+  function isVowelChar(char) {
+    return CYRILLIC_VOWELS.has(char);
+  }
+
+  function mapJotatedLetter(source, i) {
+    var ch = source[i];
+    var base = JOTATED[ch];
+    if (!base) {
+      return null;
+    }
+
+    var prev = source[i - 1];
+    if (!prev || isVowelChar(prev) || prev === 'ь' || prev === 'ъ' || prev === 'й') {
+      return ['Y', base];
+    }
+    return [base];
+  }
+
+  function devoicingAtWordEnd(phonemes) {
+    if (phonemes.length === 0) {
+      return phonemes;
+    }
+    var last = phonemes[phonemes.length - 1];
+    if (FINAL_DEVOICE[last]) {
+      phonemes[phonemes.length - 1] = FINAL_DEVOICE[last];
+    }
+    return phonemes;
+  }
 
   function applyDefaultStress(phonemes) {
     var stressed = false;
@@ -1162,7 +1208,8 @@
     var source = word.toLowerCase();
     var phonemes = [];
     for (var i = 0; i < source.length; i++) {
-      var mapped = LETTER_TO_PHONEME[source[i]];
+      var jotated = mapJotatedLetter(source, i);
+      var mapped = jotated || BASE_LETTER_TO_PHONEME[source[i]];
       if (!mapped) {
         continue;
       }
@@ -1171,10 +1218,14 @@
       }
     }
 
-    if (phonemes.length === 0) {
+    devoicingAtWordEnd(phonemes);
+    // Remove helper glottal separators after contextual processing.
+    var cleaned = phonemes.filter(function (value) { return value !== 'Q'; });
+
+    if (cleaned.length === 0) {
       return '';
     }
-    return applyDefaultStress(phonemes).join('');
+    return applyDefaultStress(cleaned).join('');
   }
 
   function TextToPhonemesRu(input) {
