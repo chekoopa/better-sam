@@ -1349,38 +1349,108 @@
     ':': ',',
     ';': ',',
   };
+  var SPACE_RE = /^\s+$/;
+  var PUNCT_RE = /^[^A-Za-zА-Яа-яЁё0-9\s]+$/;
+  var WORD_LANG = {
+    en: 'en',
+    ru: 'ru',
+  };
 
   function tokenize(input) {
     var tokens = input.match(TOKENIZER);
     return tokens || [];
   }
 
-  function convertToken(token) {
+  function getTokenKind(token) {
     if (isCyrillic(token)) {
-      return TextToPhonemesRu(token);
+      return WORD_LANG.ru;
     }
     if (isLatin(token) || isNumber(token)) {
+      return WORD_LANG.en;
+    }
+    if (SPACE_RE.test(token)) {
+      return 'space';
+    }
+    if (PUNCT_RE.test(token)) {
+      return 'punct';
+    }
+    return 'unknown';
+  }
+
+  function convertToken(token, kind) {
+    if (kind === WORD_LANG.ru) {
+      return TextToPhonemesRu(token);
+    }
+    if (kind === WORD_LANG.en) {
       return TextToPhonemes(token);
     }
-    if (/^\s+$/.test(token)) {
+    if (kind === 'space') {
       return ' ';
     }
-    if (PHONEME_PUNCT[token]) {
-      return PHONEME_PUNCT[token];
+    if (kind === 'punct') {
+      return PHONEME_PUNCT[token] || '';
     }
     return '';
   }
 
-  function TextToPhonemesMixed(input) {
+  function shouldInsertBoundaryPause(prevWordKind, nextWordKind, boundaryTokenKind) {
+    if (!prevWordKind || !nextWordKind) {
+      return false;
+    }
+    if (prevWordKind === nextWordKind) {
+      return false;
+    }
+    // Only insert when words are adjacent with no explicit separator in source.
+    return boundaryTokenKind === null;
+  }
+
+  function TextToPhonemesMixedDetailed(input, options) {
+    if ( options === void 0 ) options = {};
+
     if (!input) {
-      return '';
+      return { phonemes: '', trace: [] };
     }
+    var opts = options || {};
     var tokens = tokenize(input);
-    var output = '';
+    var phonemes = '';
+    var trace = [];
+    var prevWordKind = null;
+    var betweenWordTokenKind = null;
+
     for (var i = 0; i < tokens.length; i++) {
-      output += convertToken(tokens[i]);
+      var token = tokens[i];
+      var kind = getTokenKind(token);
+      var emitted = convertToken(token, kind);
+
+      if (kind === WORD_LANG.en || kind === WORD_LANG.ru) {
+        if (opts.boundaryPause !== false
+          && shouldInsertBoundaryPause(prevWordKind, kind, betweenWordTokenKind)) {
+          phonemes += ' ';
+          trace.push({
+            token: '<boundary>',
+            kind: 'boundary',
+            emitted: ' ',
+          });
+        }
+        prevWordKind = kind;
+        betweenWordTokenKind = null;
+      } else {
+        betweenWordTokenKind = kind;
+      }
+
+      phonemes += emitted;
+      trace.push({
+        token: token,
+        kind: kind,
+        emitted: emitted,
+      });
     }
-    return output;
+
+    return { phonemes: phonemes, trace: trace };
+  }
+
+  function TextToPhonemesMixed(input, options) {
+    return TextToPhonemesMixedDetailed(input, options).phonemes;
   }
 
   var BREAK = 254;
@@ -3944,6 +4014,7 @@
   var convert = TextToPhonemes;
   var convertRu = TextToPhonemesRu;
   var convertMixed = TextToPhonemesMixed;
+  var convertMixedDetailed = TextToPhonemesMixedDetailed;
   var buf8 = SamProcess;
   var buf32 = SamBuffer;
 
@@ -3967,7 +4038,7 @@
 
     var convertByLang = function (text) {
       if (opts.mixed || opts.lang === 'mixed') {
-        return convertMixed(text);
+        return convertMixed(text, opts);
       }
       if (opts.lang === 'ru') {
         return convertRu(text);
@@ -3976,7 +4047,7 @@
         return convert(text);
       }
       if (hasCyrillic(text)) {
-        return convertMixed(text);
+        return convertMixed(text, opts);
       }
       return convert(text);
     };
@@ -4042,6 +4113,7 @@
   SamJs.convert = convert;
   SamJs.convertRu = convertRu;
   SamJs.convertMixed = convertMixed;
+  SamJs.convertMixedDetailed = convertMixedDetailed;
 
   return SamJs;
 

@@ -18,36 +18,104 @@ const PHONEME_PUNCT = {
   ':': ',',
   ';': ',',
 };
+const SPACE_RE = /^\s+$/;
+const PUNCT_RE = /^[^A-Za-zА-Яа-яЁё0-9\s]+$/;
+const WORD_LANG = {
+  en: 'en',
+  ru: 'ru',
+};
 
 function tokenize(input) {
   const tokens = input.match(TOKENIZER);
   return tokens || [];
 }
 
-function convertToken(token) {
+function getTokenKind(token) {
   if (isCyrillic(token)) {
-    return TextToPhonemesRu(token);
+    return WORD_LANG.ru;
   }
   if (isLatin(token) || isNumber(token)) {
+    return WORD_LANG.en;
+  }
+  if (SPACE_RE.test(token)) {
+    return 'space';
+  }
+  if (PUNCT_RE.test(token)) {
+    return 'punct';
+  }
+  return 'unknown';
+}
+
+function convertToken(token, kind) {
+  if (kind === WORD_LANG.ru) {
+    return TextToPhonemesRu(token);
+  }
+  if (kind === WORD_LANG.en) {
     return TextToPhonemes(token);
   }
-  if (/^\s+$/.test(token)) {
+  if (kind === 'space') {
     return ' ';
   }
-  if (PHONEME_PUNCT[token]) {
-    return PHONEME_PUNCT[token];
+  if (kind === 'punct') {
+    return PHONEME_PUNCT[token] || '';
   }
   return '';
 }
 
-export default function TextToPhonemesMixed(input) {
+function shouldInsertBoundaryPause(prevWordKind, nextWordKind, boundaryTokenKind) {
+  if (!prevWordKind || !nextWordKind) {
+    return false;
+  }
+  if (prevWordKind === nextWordKind) {
+    return false;
+  }
+  // Only insert when words are adjacent with no explicit separator in source.
+  return boundaryTokenKind === null;
+}
+
+export function TextToPhonemesMixedDetailed(input, options = {}) {
   if (!input) {
-    return '';
+    return { phonemes: '', trace: [] };
   }
+  const opts = options || {};
   const tokens = tokenize(input);
-  let output = '';
+  let phonemes = '';
+  const trace = [];
+  let prevWordKind = null;
+  let betweenWordTokenKind = null;
+
   for (let i = 0; i < tokens.length; i++) {
-    output += convertToken(tokens[i]);
+    const token = tokens[i];
+    const kind = getTokenKind(token);
+    const emitted = convertToken(token, kind);
+
+    if (kind === WORD_LANG.en || kind === WORD_LANG.ru) {
+      if (opts.boundaryPause !== false
+        && shouldInsertBoundaryPause(prevWordKind, kind, betweenWordTokenKind)) {
+        phonemes += ' ';
+        trace.push({
+          token: '<boundary>',
+          kind: 'boundary',
+          emitted: ' ',
+        });
+      }
+      prevWordKind = kind;
+      betweenWordTokenKind = null;
+    } else {
+      betweenWordTokenKind = kind;
+    }
+
+    phonemes += emitted;
+    trace.push({
+      token: token,
+      kind: kind,
+      emitted: emitted,
+    });
   }
-  return output;
+
+  return { phonemes, trace };
+}
+
+export default function TextToPhonemesMixed(input, options) {
+  return TextToPhonemesMixedDetailed(input, options).phonemes;
 }

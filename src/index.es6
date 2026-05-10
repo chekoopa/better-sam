@@ -1,12 +1,13 @@
 import {PlayBuffer, RenderBuffer} from './util/player.es6'
 import TextToPhonemes from './reciter/reciter.es6';
 import TextToPhonemesRu from './reciter/ru.es6';
-import TextToPhonemesMixed from './reciter/mixed.es6';
+import TextToPhonemesMixed, {TextToPhonemesMixedDetailed} from './reciter/mixed.es6';
 import {SamProcess, SamBuffer} from './sam/sam.es6';
 
 const convert = TextToPhonemes;
 const convertRu = TextToPhonemesRu;
 const convertMixed = TextToPhonemesMixed;
+const convertMixedDetailed = TextToPhonemesMixedDetailed;
 const buf8 = SamProcess;
 const buf32 = SamBuffer;
 
@@ -28,7 +29,7 @@ function SamJs (options) {
 
   const convertByLang = (text) => {
     if (opts.mixed || opts.lang === 'mixed') {
-      return convertMixed(text);
+      return convertMixed(text, opts);
     }
     if (opts.lang === 'ru') {
       return convertRu(text);
@@ -37,7 +38,7 @@ function SamJs (options) {
       return convert(text);
     }
     if (hasCyrillic(text)) {
-      return convertMixed(text);
+      return convertMixed(text, opts);
     }
     return convert(text);
   };
@@ -103,5 +104,6 @@ SamJs.buf32 = buf32;
 SamJs.convert = convert;
 SamJs.convertRu = convertRu;
 SamJs.convertMixed = convertMixed;
+SamJs.convertMixedDetailed = convertMixedDetailed;
 
 export default SamJs;

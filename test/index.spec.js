@@ -77,6 +77,7 @@ describe('index.es6', () => {
   it('should expose russian and mixed converters', () => {
     assert.isDefined(SamJs.convertRu);
     assert.isDefined(SamJs.convertMixed);
+    assert.isDefined(SamJs.convertMixedDetailed);
   })
   it('should convert mixed english and russian text', () => {
     const result = SamJs.convertMixed('Hello, мир!');
@@ -104,5 +105,18 @@ describe('index.es6', () => {
   it('should devoice final consonant for russian words', () => {
     const result = SamJs.convertRu('глаз');
     assert.isTrue(result.endsWith('S'));
+  })
+  it('should insert boundary pause between adjacent EN and RU words', () => {
+    const result = SamJs.convertMixed('Helloмир');
+    assert.include(result, ' ');
+  })
+  it('should provide mixed conversion diagnostics', () => {
+    const result = SamJs.convertMixedDetailed('Hello мир!');
+    assert.isObject(result);
+    assert.isString(result.phonemes);
+    assert.isArray(result.trace);
+    assert.isTrue(result.trace.some((item) => item.kind === 'en'));
+    assert.isTrue(result.trace.some((item) => item.kind === 'ru'));
+    assert.isTrue(result.trace.some((item) => item.kind === 'punct'));
   })
 });

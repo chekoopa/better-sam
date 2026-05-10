@@ -8,7 +8,6 @@ const DICTIONARY = {
   'ЧТО': 'CHTOH5',
   'ЭТО': 'EHTOH5',
   'ТЕСТ': 'TEH5ST',
-  'ПРЯЖКА': 'PRYAA5SHKAA',
 };
 
 const BASE_LETTER_TO_PHONEME = {
