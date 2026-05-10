@@ -1159,6 +1159,10 @@
 
   var CYRILLIC_VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
   var ACCENT = '\u0301';
+  var SOFTENING_TRIGGERS = new Set(['ь', 'е', 'ё', 'и', 'ю', 'я']);
+  var SOFTENABLE_CONSONANTS = new Set([
+    'B', 'V', 'G', 'D', 'Z', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'F'
+  ]);
 
   var VOICED_OBSTRUENTS = new Set(['B', 'V', 'G', 'D', 'Z', 'ZH']);
   var VOICELESS_OBSTRUENTS = new Set(['P', 'F', 'K', 'T', 'S', 'SH']);
@@ -1237,6 +1241,24 @@
     });
   }
 
+  function maybeSoftenConsonant(source, i, mapped, phonemes) {
+    if (!mapped || mapped.length === 0) {
+      return;
+    }
+    var nextChar = source[i + 1];
+    if (!nextChar || !SOFTENING_TRIGGERS.has(nextChar)) {
+      return;
+    }
+    var lastMapped = mapped[mapped.length - 1];
+    if (!SOFTENABLE_CONSONANTS.has(lastMapped)) {
+      return;
+    }
+    if (phonemes[phonemes.length - 1] === 'Y') {
+      return;
+    }
+    phonemes.push('Y');
+  }
+
   function wordToPhonemes(word) {
     var upperWord = word.toUpperCase();
     if (DICTIONARY[upperWord]) {
@@ -1262,6 +1284,7 @@
       for (var j = 0; j < mapped.length; j++) {
         phonemes.push(mapped[j]);
       }
+      maybeSoftenConsonant(source, i, mapped, phonemes);
     }
 
     applyConsonantAssimilation(phonemes);

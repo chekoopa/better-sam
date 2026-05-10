@@ -25,5 +25,14 @@ describe('reciter/ru.es6', () => {
     const value = TextToPhonemesRu('молоко\u0301');
     assert.match(value, /OH5/);
   });
-});
 
+  it('softens consonant before front vowel', () => {
+    const value = TextToPhonemesRu('дело');
+    assert.match(value, /^DYEH/);
+  });
+
+  it('softens consonant before soft sign', () => {
+    const value = TextToPhonemesRu('мель');
+    assert.include(value, 'LY');
+  });
+});

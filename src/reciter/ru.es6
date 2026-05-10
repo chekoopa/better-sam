@@ -66,6 +66,10 @@ const FINAL_DEVOICE = {
 
 const CYRILLIC_VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
 const ACCENT = '\u0301';
+const SOFTENING_TRIGGERS = new Set(['ь', 'е', 'ё', 'и', 'ю', 'я']);
+const SOFTENABLE_CONSONANTS = new Set([
+  'B', 'V', 'G', 'D', 'Z', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T', 'F'
+]);
 
 const VOICED_OBSTRUENTS = new Set(['B', 'V', 'G', 'D', 'Z', 'ZH']);
 const VOICELESS_OBSTRUENTS = new Set(['P', 'F', 'K', 'T', 'S', 'SH']);
@@ -144,6 +148,24 @@ function applyDefaultStress(phonemes, stressedIndex) {
   });
 }
 
+function maybeSoftenConsonant(source, i, mapped, phonemes) {
+  if (!mapped || mapped.length === 0) {
+    return;
+  }
+  const nextChar = source[i + 1];
+  if (!nextChar || !SOFTENING_TRIGGERS.has(nextChar)) {
+    return;
+  }
+  const lastMapped = mapped[mapped.length - 1];
+  if (!SOFTENABLE_CONSONANTS.has(lastMapped)) {
+    return;
+  }
+  if (phonemes[phonemes.length - 1] === 'Y') {
+    return;
+  }
+  phonemes.push('Y');
+}
+
 function wordToPhonemes(word) {
   const upperWord = word.toUpperCase();
   if (DICTIONARY[upperWord]) {
@@ -169,6 +191,7 @@ function wordToPhonemes(word) {
     for (let j = 0; j < mapped.length; j++) {
       phonemes.push(mapped[j]);
     }
+    maybeSoftenConsonant(source, i, mapped, phonemes);
   }
 
   applyConsonantAssimilation(phonemes);
