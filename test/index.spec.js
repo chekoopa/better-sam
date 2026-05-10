@@ -74,4 +74,27 @@ describe('index.es6', () => {
     const sam = new SamJs({});
     assert.isDefined(sam.download);
   })
+  it('should expose russian and mixed converters', () => {
+    assert.isDefined(SamJs.convertRu);
+    assert.isDefined(SamJs.convertMixed);
+  })
+  it('should convert mixed english and russian text', () => {
+    const result = SamJs.convertMixed('Hello, мир!');
+    assert.isString(result);
+    assert.notEqual(result.length, 0);
+    assert.include(result, ',');
+    assert.include(result, '!');
+  })
+  it('should render buffer for mixed english and russian text', () => {
+    const sam = new SamJs({mixed: true});
+    const buffer = sam.buf8('Hello, мир!');
+    assert.instanceOf(buffer, Uint8Array);
+    assert.notEqual(buffer.length, 0);
+  })
+  it('should auto-detect cyrillic and render buffer without mixed option', () => {
+    const sam = new SamJs({});
+    const buffer = sam.buf8('Привет');
+    assert.instanceOf(buffer, Uint8Array);
+    assert.notEqual(buffer.length, 0);
+  })
 });

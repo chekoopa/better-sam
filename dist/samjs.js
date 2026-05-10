@@ -1093,6 +1093,133 @@
     })();
   }
 
+  var DICTIONARY = {
+    'ПРИВЕТ': 'PRIY5VEHT',
+    'МИР': 'MIY5R',
+    'ДА': 'DAA5',
+    'НЕТ': 'NYEHT',
+    'КАК': 'KAA5K',
+    'ДЕЛА': 'DYELAA5',
+  };
+
+  var LETTER_TO_PHONEME = {
+    'а': ['AA'],
+    'б': ['B'],
+    'в': ['V'],
+    'г': ['G'],
+    'д': ['D'],
+    'е': ['Y', 'EH'],
+    'ё': ['Y', 'OW'],
+    'ж': ['ZH'],
+    'з': ['Z'],
+    'и': ['IY'],
+    'й': ['Y'],
+    'к': ['K'],
+    'л': ['L'],
+    'м': ['M'],
+    'н': ['N'],
+    'о': ['OH'],
+    'п': ['P'],
+    'р': ['R'],
+    'с': ['S'],
+    'т': ['T'],
+    'у': ['UW'],
+    'ф': ['F'],
+    'х': ['/X'],
+    'ц': ['T', 'S'],
+    'ч': ['CH'],
+    'ш': ['SH'],
+    'щ': ['SH'],
+    'ъ': [],
+    'ы': ['IH'],
+    'ь': [],
+    'э': ['EH'],
+    'ю': ['Y', 'UW'],
+    'я': ['Y', 'AA'],
+  };
+
+  var VOWELS = new Set([
+    'IY', 'IH', 'EH', 'AE', 'AA', 'AH', 'AO', 'UH', 'AX', 'IX',
+    'ER', 'UX', 'OH', 'EY', 'AY', 'OY', 'AW', 'OW', 'UW' ]);
+
+  function applyDefaultStress(phonemes) {
+    var stressed = false;
+    return phonemes.map(function (phoneme) {
+      if (!stressed && VOWELS.has(phoneme)) {
+        stressed = true;
+        return (phoneme + "5");
+      }
+      return phoneme;
+    });
+  }
+
+  function wordToPhonemes(word) {
+    var upperWord = word.toUpperCase();
+    if (DICTIONARY[upperWord]) {
+      return DICTIONARY[upperWord];
+    }
+
+    var source = word.toLowerCase();
+    var phonemes = [];
+    for (var i = 0; i < source.length; i++) {
+      var mapped = LETTER_TO_PHONEME[source[i]];
+      if (!mapped) {
+        continue;
+      }
+      for (var j = 0; j < mapped.length; j++) {
+        phonemes.push(mapped[j]);
+      }
+    }
+
+    if (phonemes.length === 0) {
+      return '';
+    }
+    return applyDefaultStress(phonemes).join('');
+  }
+
+  function TextToPhonemesRu(input) {
+    if (!input) {
+      return '';
+    }
+    return wordToPhonemes(input);
+  }
+
+  var TOKENIZER = /[A-Za-z]+(?:'[A-Za-z]+)?|[А-Яа-яЁё]+|[0-9]+|\s+|[^A-Za-zА-Яа-яЁё0-9\s]+/g;
+  var CYRILLIC_RE = /[А-Яа-яЁё]/;
+  var LATIN_RE = /[A-Za-z]/;
+  var NUMBER_RE = /^[0-9]+$/;
+
+  var isCyrillic = function (token) { return CYRILLIC_RE.test(token); };
+  var isLatin = function (token) { return LATIN_RE.test(token); };
+  var isNumber = function (token) { return NUMBER_RE.test(token); };
+
+  function tokenize(input) {
+    var tokens = input.match(TOKENIZER);
+    return tokens || [];
+  }
+
+  function convertToken(token) {
+    if (isCyrillic(token)) {
+      return TextToPhonemesRu(token);
+    }
+    if (isLatin(token) || isNumber(token)) {
+      return TextToPhonemes(token);
+    }
+    return token.toUpperCase();
+  }
+
+  function TextToPhonemesMixed(input) {
+    if (!input) {
+      return '';
+    }
+    var tokens = tokenize(input);
+    var output = '';
+    for (var i = 0; i < tokens.length; i++) {
+      output += convertToken(tokens[i]);
+    }
+    return output;
+  }
+
   var BREAK = 254;
   var END   = 255;
 
@@ -3470,11 +3597,10 @@
 
       // Removed sine table stored a pre calculated sine wave but in modern CPU, we can calculate inline.
       var sinus = function (x) {
-        return Math.sin(2*Math.PI*(x/256)) * 127 | 0;
-        // return ((Math.sin(
-        //   (2*Math.PI)*
-        //   (x/255)
-        // )*128 | 0)/16|0)*16;
+        return ((Math.sin(
+          (2*Math.PI)*
+          (x/255)
+        )*128 | 0)/16|0)*16;
       };
 
       var speedcounter = speed;
@@ -3653,6 +3779,8 @@
   }
 
   var convert = TextToPhonemes;
+  var convertRu = TextToPhonemesRu;
+  var convertMixed = TextToPhonemesMixed;
   var buf8 = SamProcess;
   var buf32 = SamBuffer;
 
@@ -3672,10 +3800,27 @@
     var this$1 = this;
 
     var opts = options || {};
+    var hasCyrillic = function (text) { return /[А-Яа-яЁё]/.test(text); };
+
+    var convertByLang = function (text) {
+      if (opts.mixed || opts.lang === 'mixed') {
+        return convertMixed(text);
+      }
+      if (opts.lang === 'ru') {
+        return convertRu(text);
+      }
+      if (opts.lang === 'en') {
+        return convert(text);
+      }
+      if (hasCyrillic(text)) {
+        return convertMixed(text);
+      }
+      return convert(text);
+    };
 
     var ensurePhonetic = function (text, phonetic) {
       if (!(phonetic || opts.phonetic)) {
-        return convert(text);
+        return convertByLang(text);
       }
       return text.toUpperCase();
     };
@@ -3732,6 +3877,8 @@
   SamJs.buf8 = buf8;
   SamJs.buf32 = buf32;
   SamJs.convert = convert;
+  SamJs.convertRu = convertRu;
+  SamJs.convertMixed = convertMixed;
 
   return SamJs;
 

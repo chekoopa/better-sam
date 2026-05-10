@@ -1,8 +1,12 @@
 import {PlayBuffer, RenderBuffer} from './util/player.es6'
 import TextToPhonemes from './reciter/reciter.es6';
+import TextToPhonemesRu from './reciter/ru.es6';
+import TextToPhonemesMixed from './reciter/mixed.es6';
 import {SamProcess, SamBuffer} from './sam/sam.es6';
 
 const convert = TextToPhonemes;
+const convertRu = TextToPhonemesRu;
+const convertMixed = TextToPhonemesMixed;
 const buf8 = SamProcess;
 const buf32 = SamBuffer;
 
@@ -20,10 +24,27 @@ const buf32 = SamBuffer;
  */
 function SamJs (options) {
   const opts = options || {};
+  const hasCyrillic = (text) => /[А-Яа-яЁё]/.test(text);
+
+  const convertByLang = (text) => {
+    if (opts.mixed || opts.lang === 'mixed') {
+      return convertMixed(text);
+    }
+    if (opts.lang === 'ru') {
+      return convertRu(text);
+    }
+    if (opts.lang === 'en') {
+      return convert(text);
+    }
+    if (hasCyrillic(text)) {
+      return convertMixed(text);
+    }
+    return convert(text);
+  };
 
   const ensurePhonetic = (text, phonetic) => {
     if (!(phonetic || opts.phonetic)) {
-      return convert(text);
+      return convertByLang(text);
     }
     return text.toUpperCase();
   }
@@ -80,5 +101,7 @@ function SamJs (options) {
 SamJs.buf8 = buf8;
 SamJs.buf32 = buf32;
 SamJs.convert = convert;
+SamJs.convertRu = convertRu;
+SamJs.convertMixed = convertMixed;
 
 export default SamJs;
