@@ -38,5 +38,21 @@
     "kinds": ["en", "space", "punct"],
     "tokens": ["HELLO", " ", "🙂"],
     "emitted": ["/HEHLOW", " ", ""]
+  },
+  {
+    "input": "HELLO... мир",
+    "options": {},
+    "phonemes": "/HEHLOW-- MIY5R",
+    "kinds": ["en", "punct", "space", "ru"],
+    "tokens": ["HELLO", "...", " ", "мир"],
+    "emitted": ["/HEHLOW", "--", " ", "MIY5R"]
+  },
+  {
+    "input": "HELLO…мир",
+    "options": {},
+    "phonemes": "/HEHLOW--MIY5R",
+    "kinds": ["en", "punct", "ru"],
+    "tokens": ["HELLO", "…", "мир"],
+    "emitted": ["/HEHLOW", "--", "MIY5R"]
   }
 ]

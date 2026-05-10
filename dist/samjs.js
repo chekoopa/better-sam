@@ -1365,6 +1365,7 @@
     '!': '?',
     ':': ',',
     ';': ',',
+    '…': '--',
   };
   var SPACE_RE = /^\s+$/;
   var PUNCT_RE = /^[^A-Za-zА-Яа-яЁё0-9\s]+$/;
@@ -1409,7 +1410,18 @@
       return ' ';
     }
     if (kind === 'punct') {
-      return PHONEME_PUNCT[token] || '';
+      if (PHONEME_PUNCT[token]) {
+        return PHONEME_PUNCT[token];
+      }
+      if (token === '...') {
+        return '--';
+      }
+      // Punctuation clusters fallback: map known chars and concatenate.
+      var output = '';
+      for (var i = 0; i < token.length; i++) {
+        output += PHONEME_PUNCT[token[i]] || '';
+      }
+      return output;
     }
     return '';
   }

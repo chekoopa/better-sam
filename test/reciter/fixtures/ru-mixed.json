@@ -33,5 +33,15 @@
     "mode": "mixed",
     "input": "привет, SAM",
     "output": "PRIY5VEHT, SAEM"
+  },
+  {
+    "mode": "mixed",
+    "input": "HELLO... мир",
+    "output": "/HEHLOW-- MIY5R"
+  },
+  {
+    "mode": "mixed",
+    "input": "Привет, my friend!",
+    "output": "PRIY5VEHT, MAY FREH5ND?"
   }
 ]
