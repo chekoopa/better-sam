@@ -1119,7 +1119,7 @@
     'СЕГОДНЯ': 'SYEHGOHDNYAA5',
     'ЗАВТРА': 'ZAA5FTRAA',
     'СПАСИБО': 'SPAASIY5BAA',
-    'ПОЖАЛУЙСТА': 'PAAZHAA5LUYSTAA',
+    'ПОЖАЛУЙСТА': 'PAAZHAA5LUWYSTAA',
   };
 
   var BASE_LETTER_TO_PHONEME = {

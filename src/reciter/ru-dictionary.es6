@@ -24,7 +24,7 @@ const RU_DICTIONARY = {
   'СЕГОДНЯ': 'SYEHGOHDNYAA5',
   'ЗАВТРА': 'ZAA5FTRAA',
   'СПАСИБО': 'SPAASIY5BAA',
-  'ПОЖАЛУЙСТА': 'PAAZHAA5LUYSTAA',
+  'ПОЖАЛУЙСТА': 'PAAZHAA5LUWYSTAA',
 };
 
 export default RU_DICTIONARY;
